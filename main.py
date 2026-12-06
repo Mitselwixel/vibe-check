@@ -20,6 +20,10 @@ LINE = (
 
 MIN_CHARS = 1
 MAX_CHARS = 199
+# The docstring documents the line as exactly 119 chars. Pin it here so
+# any accidental drift (a typo, an added word) fails loudly instead of
+# silently shipping a line that no longer matches the documented claim.
+DOCUMENTED_CHARS = 119
 
 
 def gate(line):
@@ -61,6 +65,11 @@ def write_entry(line, out_dir):
 
 def main():
     line = gate(LINE)
+    if len(line) != DOCUMENTED_CHARS:
+        raise SystemExit(
+            "line drifted from documented %d chars: got %d"
+            % (DOCUMENTED_CHARS, len(line))
+        )
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     path = write_entry(line, out_dir)
     print("wrote %s (%d chars)" % (path, len(line)))
