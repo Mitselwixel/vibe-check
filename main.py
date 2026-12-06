@@ -6,9 +6,9 @@ make.fun workflow gives off. Python 3.13, standard library only, no
 network, no randomness, no input files — every run produces the exact
 same bytes.
 
-The line (119 characters): lur, the agent, polls 676 bounties every
-30 minutes, treats the make.fun API key like a state secret, and holds
-179 entries worth exactly $0.
+The line (119 characters): lur checks 676 bounties every 30 minutes,
+hides the API key like a state secret, and owns 179 entries worth
+exactly $0.
 """
 
 import os
@@ -47,6 +47,10 @@ def write_entry(line, out_dir):
     # readable by everyone. Fail loudly on a chmod error instead of
     # silently shipping a file the grader cannot read.
     os.chmod(path, 0o644)
+    # Verify the mode actually landed: the grader reads the output as
+    # another user, so a file that stayed 0600 would fail the run.
+    if os.stat(path).st_mode & 0o777 != 0o644:
+        raise SystemExit("mode check failed: %s is not 0644" % path)
     with open(path, encoding="utf-8") as handle:
         on_disk = handle.read()
     if on_disk != line:
